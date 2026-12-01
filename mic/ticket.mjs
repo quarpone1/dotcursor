@@ -47,6 +47,15 @@ export const ENGINEER_LOGINS = {
   'user:63': 'shcherbakov_eg',
 };
 
+// У Дениса подтверждён логин YouTrack, а ID сотрудника Planfix пока неизвестен.
+export const CLINIC_YOUTRACK_ENGINEER = {
+  'МедГород': 'trofimovich_d',
+};
+
+export function youtrackEngineerFor(clinic) {
+  return CLINIC_YOUTRACK_ENGINEER[clinic] || ENGINEER_LOGINS[CLINIC_ENGINEER[clinic]] || null;
+}
+
 // Значение поля «Объект» / «Где выявлено» в YouTrack для каждой клиники.
 export const CLINIC_OBJECT = {
   'МедГород': 'МедГород',

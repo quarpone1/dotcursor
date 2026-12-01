@@ -5,19 +5,19 @@
 //   инженер <логин> <код>
 // Код один на всех (BOT_ENGINEER_CODE в окружении) — без него любой пользователь
 // бота мог бы подписаться на чужие заявки с данными пациентов. Логин должен быть
-// из таблицы инженеров (ENGINEER_LOGINS) или из BOT_ENGINEER_LOGINS; «все» —
+// из назначений клиник или из BOT_ENGINEER_LOGINS; «все» —
 // подписка на заявки всех клиник (для старшего); «<логин> все» — всё и при
 // этом кнопка «В работу» ставит исполнителем этот логин.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { ENGINEER_LOGINS } from '../ticket.mjs';
+import { CLINIC_YOUTRACK_ENGINEER, ENGINEER_LOGINS } from '../ticket.mjs';
 
 export const ALL = '*';
 const CODE = process.env.BOT_ENGINEER_CODE || '';
 const EXTRA = (process.env.BOT_ENGINEER_LOGINS || '').split(/[,\s]+/).filter(Boolean);
 export const engineersEnabled = Boolean(CODE);
 
-const known = () => new Set([...Object.values(ENGINEER_LOGINS), ...EXTRA]);
+const known = () => new Set([...Object.values(ENGINEER_LOGINS), ...Object.values(CLINIC_YOUTRACK_ENGINEER), ...EXTRA]);
 
 const CMD_RE = /^\/?(?:инженер|engineer)(?:\s+(.*))?$/i;
 

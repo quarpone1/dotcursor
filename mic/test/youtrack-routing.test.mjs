@@ -34,7 +34,7 @@ try{
   const issue=await yt.createIssue({summary:'Тест',description:'Тест',fields:{clinic,kind:'Ошибка',contact:'MAX: тест'},createdAt:Date.UTC(2026,10,4)});
   const b=bodies.at(-1),cf=Object.fromEntries(b.customFields.map(f=>[f.name,f.value]));
   assert.equal(b.project.id,projects.find(p=>p.shortName===key).id);assert(issue.key.startsWith(key+'-'));
-  assert.equal(cf['Разработчик'].login,ENGINEER_LOGINS[CLINIC_ENGINEER[clinic]]);
+  assert.equal(cf['Разработчик'].login,clinic==='МедГород'?'trofimovich_d':ENGINEER_LOGINS[CLINIC_ENGINEER[clinic]]);
   assert.equal(cf['Объект'][0].name,CLINIC_OBJECT[clinic]);assert.equal(cf['Где выявлено'][0].name,CLINIC_OBJECT[clinic]);
   assert.equal(cf['Месяц создания'].name,'2026.11');assert(!('Клиника' in cf));assert(!b.visibility);
  }

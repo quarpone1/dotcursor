@@ -95,7 +95,7 @@ try {
 
   await yt.createIssue({ summary: 'д', description: 'x', fields: { kind: 'Доработка', clinic: 'МедГород', urgency: 'Незначительно / пожелание' }, createdAt: Date.UTC(2027, 0, 5, 12) });
   const cf2 = Object.fromEntries(created[1].customFields.map((f) => [f.name, val(f)]));
-  check('доработка → Task («Задание»)/Minor, МедГород → Деравчук', cf2.Type === 'Task' && cf2.Priority === 'Minor' && cf2['Разработчик'] === 'deravchuk', JSON.stringify(cf2));
+  check('доработка → Task («Задание»)/Minor, МедГород → Трофимович', cf2.Type === 'Task' && cf2.Priority === 'Minor' && cf2['Разработчик'] === 'trofimovich_d', JSON.stringify(cf2));
   check('у доработки «Где выявлено» не ставится, «Объект» есть', !('Где выявлено' in cf2) && cf2['Объект'] === 'МедГород', JSON.stringify(cf2));
   check('новый месяц добавлен в список и поставлен', monthsAdded.includes('2027.01') && cf2['Месяц создания'] === '2027.01', JSON.stringify(monthsAdded));
   await yt.createIssue({ summary: 'x', description: 'x', fields: { kind: 'Ошибка', clinic: 'ТГМУ' } });

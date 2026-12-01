@@ -177,7 +177,7 @@ const btn = (payload) => ({
 });
 const lastText = () => sentToUser[sentToUser.length - 1]?.text || '';
 const lastButtons = () => JSON.stringify(sentToUser[sentToUser.length - 1]?.attachments || []);
-// Инженеры: Деравчук (МедГород) и старший, подписанный на всё
+// Инженеры: Трофимович (МедГород) и старший, подписанный на всё
 const ENG = 971100, BOSS = 971101;
 const as = (u, name, who) => ({ ...u, message: { ...u.message, sender: { user_id: who, name }, recipient: { chat_id: 900 + (who % 100), user_id: who } },
   ...(u.callback ? { callback: { ...u.callback, user: { user_id: who, name } } } : {}) });
@@ -185,12 +185,12 @@ const toEng = (who) => sentToUser.filter((m) => m.to === who);
 
 try {
   console.log('\n0. Инженеры подписываются на уведомления');
-  await post(as(msg('инженер deravchuk неверный'), 'Деравчук Михаил', ENG));
+  await post(as(msg('инженер trofimovich_d неверный'), 'Трофимович Денис', ENG));
   check('неверный код отклонён', /Неверный код/.test(lastText()), lastText());
-  await post(as(msg('инженер ivanov secret42'), 'Деравчук Михаил', ENG));
+  await post(as(msg('инженер ivanov secret42'), 'Трофимович Денис', ENG));
   check('чужой логин отклонён', /не из списка/.test(lastText()), lastText());
-  await post(as(msg('инженер deravchuk secret42'), 'Деравчук Михаил', ENG));
-  check('инженер подписан по логину', /Готово.*deravchuk/.test(lastText()), lastText());
+  await post(as(msg('инженер trofimovich_d secret42'), 'Трофимович Денис', ENG));
+  check('инженер подписан по логину', /Готово.*trofimovich_d/.test(lastText()), lastText());
   await post(as(msg('инженер все secret42'), 'Фиголь Роман', BOSS));
   check('старший подписан на все клиники', /всех клиник/.test(lastText()), lastText());
   check('подписка не начала диалог заявки', !sentToUser.some((m) => /Помогу оформить/.test(m.text || '')));
@@ -230,12 +230,12 @@ try {
   check('уведомление одно на заявку', toEng(ENG).filter((m) => /🆕 Заявка MIC-1/.test(m.text || '')).length === 1);
   await post(as(btn('take:2-1'), 'Посторонний', 971199));
   check('посторонний не может взять в работу', /для инженеров/.test(lastText()) && ytUpdates.length === 0, lastText());
-  await post(as(btn('take:2-1'), 'Деравчук Михаил', ENG));
+  await post(as(btn('take:2-1'), 'Трофимович Денис', ENG));
   const upd = ytUpdates.at(-1);
   const updf = Object.fromEntries((upd?.customFields || []).map((f) => [f.name, f.value?.name ?? f.value?.login]));
-  check('в YouTrack: статус In Progress и исполнитель', upd?.issue === '2-1' && updf.State === 'In Progress' && updf['Разработчик'] === 'deravchuk', JSON.stringify(upd));
-  check('уведомление подменено отметкой', answers.some((a) => /✅ MIC-1 в работе у Деравчук/.test(a.message?.text || '')), JSON.stringify(answers.at(-1)));
-  check('клиенту сообщили, что заявка в работе', sentToUser.some((m) => m.to === USER && /MIC-1 взята в работу\.\nИнженер: Деравчук/.test(m.text || '')), JSON.stringify(sentToUser.slice(-2).map((m) => m.text)));
+  check('в YouTrack: статус In Progress и исполнитель', upd?.issue === '2-1' && updf.State === 'In Progress' && updf['Разработчик'] === 'trofimovich_d', JSON.stringify(upd));
+  check('уведомление подменено отметкой', answers.some((a) => /✅ MIC-1 в работе у Трофимович/.test(a.message?.text || '')), JSON.stringify(answers.at(-1)));
+  check('клиенту сообщили, что заявка в работе', sentToUser.some((m) => m.to === USER && /MIC-1 взята в работу\.\nИнженер: Трофимович/.test(m.text || '')), JSON.stringify(sentToUser.slice(-2).map((m) => m.text)));
 
   console.log('\n1а. Дубль заявки в YouTrack');
   check('задача создана и в YouTrack', ytIssues.length === 1, String(ytIssues.length));
@@ -244,7 +244,7 @@ try {
   check('в проекте MIC, без «Номера заявки» и без номера в заголовке', ytIssues[0]?.project?.id === '59-247' && !('Номер заявки' in ytf) && !/^\[/.test(ytIssues[0]?.summary || ''), JSON.stringify(ytf) + ' ' + ytIssues[0]?.summary);
   check('Объект, Где выявлено и Месяц создания', ytf['Объект'] === 'МедГород' && ytf['Где выявлено'] === 'МедГород' && /^\d{4}\.\d\d$/.test(ytf['Месяц создания'] || ''), JSON.stringify(ytf));
   check('видимость: группа Медгорода + команда MIC', JSON.stringify(ytIssues[0]?.visibility?.permittedGroups) === '[{"id":"20-1"},{"id":"581-1"}]', JSON.stringify(ytIssues[0]?.visibility));
-  check('клиника и исполнитель по клинике (МедГород → deravchuk)', ytf['Клиника'] === 'МедГород' && ytf['Разработчик'] === 'deravchuk', JSON.stringify(ytf));
+  check('клиника и исполнитель по клинике (МедГород → trofimovich_d)', ytf['Клиника'] === 'МедГород' && ytf['Разработчик'] === 'trofimovich_d', JSON.stringify(ytf));
   check('тип и приоритет', ytf.Type === 'Bug' && ytf['Тип заявки'] === 'Ошибка' && ytf.Priority === 'Critical', JSON.stringify(ytf));
   check('описание — та же карточка заявки', /Не печатается чек/.test(ytIssues[0]?.description || ''));
   check('контакт из MAX подставлен в YouTrack и Planfix', ytf['Контакт заявителя'] === `MAX: Дмитрий Серов (ID: ${USER})` && taskCreated.description.includes(`MAX: Дмитрий Серов (ID: ${USER})`), JSON.stringify(ytf['Контакт заявителя']));

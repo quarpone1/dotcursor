@@ -1,6 +1,6 @@
 // Настройка уже созданных проектов клиник. По умолчанию только план, запись — --apply.
 // Никаких новых проектов и глобальных ролей не создаёт.
-import {CLINIC_PROJECT, CLINIC_ENGINEER, ENGINEER_LOGINS, URGENCIES} from '../ticket.mjs';
+import {CLINIC_PROJECT, youtrackEngineerFor, URGENCIES} from '../ticket.mjs';
 const base=(process.env.YOUTRACK_URL||'').replace(/\/+$/,''),token=process.env.YOUTRACK_TOKEN;
 if(!base||!token)throw Error('Нужны YOUTRACK_URL и YOUTRACK_TOKEN');
 const apply=process.argv.includes('--apply');
@@ -20,7 +20,7 @@ const required=['Тип заявки','Модуль','Роль','Пациент'
 for(const [clinic,key] of Object.entries(CLINIC_PROJECT)){
  const p=projects.find(p=>p.shortName===key),hub=hubs.find(p=>p.key===key);
  if(!p||!hub?.team?.id)throw Error(`Проект ${key} недоступен`);
- const login=ENGINEER_LOGINS[CLINIC_ENGINEER[clinic]],user=users.find(u=>u.login===login);
+ const login=youtrackEngineerFor(clinic),user=users.find(u=>u.login===login);
  if(!user?.ringId)throw Error(`Не найден Hub id пользователя ${login}`);
  const team=await call('GET',`/api/groups/${p.team.id}/users?fields=login&$top=1000`);
  if(!team.some(u=>u.login===login)){

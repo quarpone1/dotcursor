@@ -1,6 +1,6 @@
 // Дубль заявки в YouTrack — второй трекер рядом с Planfix.
 //
-// Задача в проекте клиники (или MIC в режиме single), исполнитель — тот же инженер по
+// Задача в проекте клиники (или MIC в режиме single), исполнитель — закреплённый инженер по
 // клинике (поле «Разработчик»), файлы во вложениях. Видимость задачи
 // ограничена группой клиники и командой проекта: админ клиники видит в MIC
 // только своё. Номер задачи YouTrack становится номером заявки для человека. Обратно: комментарии
@@ -9,7 +9,7 @@
 // Всё, что здесь есть, проверено живьём на yt.medinfocenter.ru: создание с
 // полями, назначение, комментарии, вложения туда и обратно, запрос
 // «что изменилось с …». Суточной квоты, как у Planfix, у YouTrack нет.
-import { CLINIC_ENGINEER, CLINIC_PROJECT, CLINIC_GROUP, CLINIC_OBJECT, ENGINEER_LOGINS, KINDS, URGENCIES } from '../ticket.mjs';
+import { CLINIC_PROJECT, CLINIC_GROUP, CLINIC_OBJECT, youtrackEngineerFor, KINDS, URGENCIES } from '../ticket.mjs';
 
 const BASE = (process.env.YOUTRACK_URL || '').replace(/\/+$/, '');
 const TOKEN = process.env.YOUTRACK_TOKEN;
@@ -208,11 +208,8 @@ const pushEnum = (ctx, out, make, name, value) => {
 const VERSION = (name, value) => ({ name, $type: 'SingleVersionIssueCustomField', value: { name: value } });
 const TEXT = (name, value) => ({ name, $type: 'SimpleIssueCustomField', value: String(value).slice(0, 1000) });
 
-/** Исполнитель по клинике: тот же инженер, что и в Planfix, но по логину. */
-export function assigneeFor(clinic) {
-  const pf = CLINIC_ENGINEER[clinic];
-  return pf ? ENGINEER_LOGINS[pf] || null : null;
-}
+/** Исполнитель по клинике в YouTrack и получатель уведомлений MAX. */
+export const assigneeFor = youtrackEngineerFor;
 
 function customFields(f, month, ctx) {
   const out = [];
